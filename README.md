@@ -14,7 +14,10 @@ User profiles and personal data.
 
 ## Run
 
-Required Docker Compose and Task. Clone [infra](https://github.com/dz-market/infra) and [svc-auth](https://github.com/dz-market/svc-auth) alongside this repository.
+Requires Docker Compose and Task.
+Clone [infra](https://github.com/dz-market/infra) alongside this repository and follow its [setup instructions](https://github.com/dz-market/infra#getting-started).
+
+Run from the root of this repository.
 
 ```bash
 task --dir ../infra up -- auth user
@@ -22,13 +25,13 @@ task --dir ../infra up -- auth user
 
 ## Development
 
-Requires Go, Task and Goose. With infrastructure running, stop the containerized service and run it locally:
+Requires Go. See the [infra README](https://github.com/dz-market/infra#local-development) for local environment and routing setup.
 
 ```bash
-docker compose -f ../infra/local/compose.yml --profile user stop svc-user
+task --dir ../infra up -- --exclude user
 cp .env.example .env # adjust connection settings
-task migrate:up
 go run ./cmd/service
 ```
 
-The auth service must be running: its public key is fetched at startup to verify access tokens.
+Infra applies migrations from the image.
+Run `task migrate:up` for new migrations missing from the image.
