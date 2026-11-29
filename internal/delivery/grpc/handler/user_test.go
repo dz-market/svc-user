@@ -14,7 +14,6 @@ import (
 
 	userv1 "github.com/dz-market/protobuf/gen/go/user/api/v1"
 
-	"github.com/dz-market/svc-user/internal/application/user"
 	"github.com/dz-market/svc-user/internal/delivery/grpc/handler"
 	"github.com/dz-market/svc-user/internal/delivery/grpc/handler/mocks"
 	"github.com/dz-market/svc-user/internal/delivery/grpc/identity"
@@ -28,7 +27,6 @@ func TestGetMe(t *testing.T) {
 		UserID:    uuid.New(),
 		CreatedAt: time.Now().UTC(),
 	}
-	input := user.GetMeInput{UserID: savedProfile.UserID}
 	errUnexpected := errors.New("unexpected error")
 
 	tests := []struct {
@@ -47,18 +45,18 @@ func TestGetMe(t *testing.T) {
 			tt.name, func(t *testing.T) {
 				t.Parallel()
 
-				svc := mocks.NewMockUserService(t)
+				svc := mocks.NewMockProfileService(t)
 				svc.EXPECT().
-					GetMe(mock.Anything, input).
-					Return(user.GetMeOutput{Profile: tt.wantProfile}, tt.wantErr)
+					ByUserID(mock.Anything, savedProfile.UserID).
+					Return(tt.wantProfile, tt.wantErr)
 
 				h := handler.NewUser(
 					handler.Options{
-						Service: svc,
-						Log:     slog.New(slog.DiscardHandler),
+						ProfileService: svc,
+						Log:            slog.New(slog.DiscardHandler),
 					},
 				)
-				ctx := identity.WithUserID(t.Context(), input.UserID)
+				ctx := identity.WithUserID(t.Context(), savedProfile.UserID)
 
 				out, err := h.GetMe(ctx, &userv1.GetMeRequest{})
 				require.Equal(t, tt.wantCode, status.Code(err))
@@ -82,8 +80,8 @@ func TestGetMeWithoutIdentity(t *testing.T) {
 
 	h := handler.NewUser(
 		handler.Options{
-			Service: mocks.NewMockUserService(t),
-			Log:     slog.New(slog.DiscardHandler),
+			ProfileService: mocks.NewMockProfileService(t),
+			Log:            slog.New(slog.DiscardHandler),
 		},
 	)
 

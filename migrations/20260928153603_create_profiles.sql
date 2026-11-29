@@ -1,7 +1,7 @@
 -- +goose Up
 CREATE TABLE profiles
 (
-    id uuid PRIMARY KEY,
+    user_id uuid PRIMARY KEY,
     created_at timestamptz NOT NULL
 );
 

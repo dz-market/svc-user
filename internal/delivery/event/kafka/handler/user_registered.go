@@ -10,21 +10,21 @@ import (
 
 	autheventsv1 "github.com/dz-market/protobuf/gen/go/auth/events/v1"
 
-	"github.com/dz-market/svc-user/internal/application/user"
+	"github.com/dz-market/svc-user/internal/application/profile"
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/consumer"
 )
 
 const headerEventID = "event-id"
 
 type UserRegistered struct {
-	userService UserService
-	log         *slog.Logger
+	profileService ProfileService
+	log            *slog.Logger
 }
 
-func NewUserRegistered(userService UserService, log *slog.Logger) *UserRegistered {
+func NewUserRegistered(profileService ProfileService, log *slog.Logger) *UserRegistered {
 	return &UserRegistered{
-		userService: userService,
-		log:         log,
+		profileService: profileService,
+		log:            log,
 	}
 }
 
@@ -71,8 +71,8 @@ func (h *UserRegistered) Handle(ctx context.Context, msg consumer.Message) error
 		return nil
 	}
 
-	err = h.userService.CreateProfile(
-		ctx, user.CreateProfileInput{
+	err = h.profileService.Create(
+		ctx, profile.CreateInput{
 			UserID:       userID,
 			RegisteredAt: registeredAt.AsTime(),
 		},

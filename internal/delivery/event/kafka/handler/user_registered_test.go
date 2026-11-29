@@ -14,7 +14,7 @@ import (
 
 	autheventsv1 "github.com/dz-market/protobuf/gen/go/auth/events/v1"
 
-	"github.com/dz-market/svc-user/internal/application/user"
+	"github.com/dz-market/svc-user/internal/application/profile"
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/consumer"
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/handler"
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/handler/mocks"
@@ -23,7 +23,7 @@ import (
 func TestUserRegisteredHandle(t *testing.T) {
 	t.Parallel()
 
-	input := user.CreateProfileInput{
+	input := profile.CreateInput{
 		UserID:       uuid.New(),
 		RegisteredAt: time.Now().UTC(),
 	}
@@ -43,9 +43,9 @@ func TestUserRegisteredHandle(t *testing.T) {
 			tt.name, func(t *testing.T) {
 				t.Parallel()
 
-				svc := mocks.NewMockUserService(t)
+				svc := mocks.NewMockProfileService(t)
 				svc.EXPECT().
-					CreateProfile(mock.Anything, input).
+					Create(mock.Anything, input).
 					Return(tt.wantErr)
 
 				h := handler.NewUserRegistered(svc, slog.New(slog.DiscardHandler))
@@ -84,7 +84,7 @@ func TestUserRegisteredSkipsMalformedEvents(t *testing.T) {
 			tt.name, func(t *testing.T) {
 				t.Parallel()
 
-				svc := mocks.NewMockUserService(t)
+				svc := mocks.NewMockProfileService(t)
 				h := handler.NewUserRegistered(svc, slog.New(slog.DiscardHandler))
 				err := h.Handle(t.Context(), consumer.Message{Value: tt.payload})
 

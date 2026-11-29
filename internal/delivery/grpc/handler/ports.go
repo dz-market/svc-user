@@ -2,10 +2,11 @@ package handler
 
 import (
 	"context"
+	"uuid"
 
-	"github.com/dz-market/svc-user/internal/application/user"
+	"github.com/dz-market/svc-user/internal/domain/profile"
 )
 
-type UserService interface {
-	GetMe(ctx context.Context, in user.GetMeInput) (user.GetMeOutput, error)
+type ProfileService interface {
+	ByUserID(ctx context.Context, userID uuid.UUID) (profile.Profile, error)
 }

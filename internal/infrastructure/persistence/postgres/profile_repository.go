@@ -25,7 +25,7 @@ func NewProfileRepository(q ppostgres.Querier) *ProfileRepository {
 
 func (r *ProfileRepository) Create(ctx context.Context, p profile.Profile) error {
 	const query = `
-		INSERT INTO profiles (id, created_at)
+		INSERT INTO profiles (user_id, created_at)
 		VALUES ($1, $2)
 	`
 
@@ -42,9 +42,9 @@ func (r *ProfileRepository) Create(ctx context.Context, p profile.Profile) error
 
 func (r *ProfileRepository) ByUserID(ctx context.Context, userID uuid.UUID) (profile.Profile, error) {
 	const query = `
-		SELECT id, created_at
+		SELECT user_id, created_at
 		FROM profiles
-		WHERE id = $1
+		WHERE user_id = $1
 	`
 
 	var p profile.Profile

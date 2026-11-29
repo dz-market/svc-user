@@ -1,4 +1,4 @@
-package user
+package profile
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	"github.com/dz-market/svc-user/internal/domain/profile"
 )
 
-type ProfileRepository interface {
+type Repository interface {
 	Create(ctx context.Context, p profile.Profile) error
 	ByUserID(ctx context.Context, userID uuid.UUID) (profile.Profile, error)
 }

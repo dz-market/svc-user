@@ -1,4 +1,4 @@
-package user_test
+package profile_test
 
 import (
 	"context"
@@ -9,15 +9,15 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dz-market/svc-user/internal/application/user"
-	"github.com/dz-market/svc-user/internal/application/user/mocks"
+	profileapp "github.com/dz-market/svc-user/internal/application/profile"
+	"github.com/dz-market/svc-user/internal/application/profile/mocks"
 	"github.com/dz-market/svc-user/internal/domain/profile"
 )
 
-func TestCreateProfile(t *testing.T) {
+func TestCreate(t *testing.T) {
 	t.Parallel()
 
-	input := user.CreateProfileInput{
+	input := profileapp.CreateInput{
 		UserID:       uuid.New(),
 		RegisteredAt: time.Now(),
 	}
@@ -39,13 +39,13 @@ func TestCreateProfile(t *testing.T) {
 			tt.name, func(t *testing.T) {
 				t.Parallel()
 
-				repo := mocks.NewMockProfileRepository(t)
+				repo := mocks.NewMockRepository(t)
 				repo.EXPECT().
 					Create(mock.Anything, wantProfile).
 					Return(tt.wantErr)
 
-				svc := user.NewService(user.Options{ProfileRepo: repo})
-				err := svc.CreateProfile(t.Context(), input)
+				svc := profileapp.NewService(profileapp.Options{Repo: repo})
+				err := svc.Create(t.Context(), input)
 
 				if tt.wantErr != nil {
 					require.ErrorIs(t, err, tt.wantErr)
@@ -59,14 +59,13 @@ func TestCreateProfile(t *testing.T) {
 	}
 }
 
-func TestGetMe(t *testing.T) {
+func TestByUserID(t *testing.T) {
 	t.Parallel()
 
 	savedProfile := profile.Profile{
 		UserID:    uuid.New(),
 		CreatedAt: time.Now(),
 	}
-	input := user.GetMeInput{UserID: savedProfile.UserID}
 
 	tests := []struct {
 		name        string
@@ -83,13 +82,13 @@ func TestGetMe(t *testing.T) {
 			tt.name, func(t *testing.T) {
 				t.Parallel()
 
-				repo := mocks.NewMockProfileRepository(t)
+				repo := mocks.NewMockRepository(t)
 				repo.EXPECT().
-					ByUserID(mock.Anything, input.UserID).
+					ByUserID(mock.Anything, savedProfile.UserID).
 					Return(tt.wantProfile, tt.wantErr)
 
-				svc := user.NewService(user.Options{ProfileRepo: repo})
-				out, err := svc.GetMe(t.Context(), input)
+				svc := profileapp.NewService(profileapp.Options{Repo: repo})
+				gotProfile, err := svc.ByUserID(t.Context(), savedProfile.UserID)
 
 				if tt.wantErr != nil {
 					require.ErrorIs(t, err, tt.wantErr)
@@ -98,7 +97,7 @@ func TestGetMe(t *testing.T) {
 				}
 
 				require.NoError(t, err)
-				require.Equal(t, tt.wantProfile, out.Profile)
+				require.Equal(t, tt.wantProfile, gotProfile)
 			},
 		)
 	}

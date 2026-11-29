@@ -15,7 +15,7 @@ import (
 	ppostgres "github.com/dz-market/platform/database/postgres"
 	plogger "github.com/dz-market/platform/logger"
 
-	"github.com/dz-market/svc-user/internal/application/user"
+	"github.com/dz-market/svc-user/internal/application/profile"
 	"github.com/dz-market/svc-user/internal/config"
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/consumer"
 	kafkahandler "github.com/dz-market/svc-user/internal/delivery/event/kafka/handler"
@@ -108,14 +108,14 @@ func Run(ctx context.Context, version string) error {
 
 	profileRepo := postgres.NewProfileRepository(postgresPool)
 
-	userService := user.NewService(
-		user.Options{
-			ProfileRepo: profileRepo,
+	profileService := profile.NewService(
+		profile.Options{
+			Repo: profileRepo,
 		},
 	)
 
 	handlers := map[string]consumer.Handler{
-		userRegisteredTopic: kafkahandler.NewUserRegistered(userService, log),
+		userRegisteredTopic: kafkahandler.NewUserRegistered(profileService, log),
 	}
 
 	kafkaConsumerClient, err := kafka.NewConsumerClient(
@@ -144,7 +144,7 @@ func Run(ctx context.Context, version string) error {
 		},
 	)
 
-	grpcSrv, checker, err := buildGRPC(cfg, userService, verifier, postgresPool.Ping, log)
+	grpcSrv, checker, err := buildGRPC(cfg, profileService, verifier, postgresPool.Ping, log)
 	if err != nil {
 		return err
 	}

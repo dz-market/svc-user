@@ -5,13 +5,12 @@ import (
 
 	userv1 "github.com/dz-market/protobuf/gen/go/user/api/v1"
 
-	"github.com/dz-market/svc-user/internal/application/user"
 	"github.com/dz-market/svc-user/internal/domain/profile"
 )
 
-func ToGetMeResponse(out user.GetMeOutput) *userv1.GetMeResponse {
+func ToGetMeResponse(p profile.Profile) *userv1.GetMeResponse {
 	return userv1.GetMeResponse_builder{
-		Profile: ToProfile(out.Profile),
+		Profile: ToProfile(p),
 	}.Build()
 }
 

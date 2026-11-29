@@ -17,7 +17,7 @@ import (
 
 	autheventsv1 "github.com/dz-market/protobuf/gen/go/auth/events/v1"
 
-	"github.com/dz-market/svc-user/internal/application/user"
+	"github.com/dz-market/svc-user/internal/application/profile"
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/handler"
 	"github.com/dz-market/svc-user/internal/infrastructure/persistence/postgres"
 )
@@ -29,7 +29,7 @@ func TestUserRegistered(t *testing.T) {
 	broker := startRedpanda(t)
 
 	repo := postgres.NewProfileRepository(pool)
-	svc := user.NewService(user.Options{ProfileRepo: repo})
+	svc := profile.NewService(profile.Options{Repo: repo})
 	h := handler.NewUserRegistered(svc, slog.New(slog.DiscardHandler))
 
 	producer, err := kgo.NewClient(

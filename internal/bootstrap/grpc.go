@@ -17,7 +17,7 @@ import (
 )
 
 func buildGRPC(
-	cfg config.Config, userService handler.UserService, verifier interceptor.TokenVerifier,
+	cfg config.Config, profileService handler.ProfileService, verifier interceptor.TokenVerifier,
 	pingPostgres func(context.Context) error, log *slog.Logger,
 ) (*server.Server, *phealth.Checker, error) {
 	validator, err := protovalidate.New()
@@ -41,8 +41,8 @@ func buildGRPC(
 
 	userHandler := handler.NewUser(
 		handler.Options{
-			Service: userService,
-			Log:     log,
+			ProfileService: profileService,
+			Log:            log,
 		},
 	)
 
