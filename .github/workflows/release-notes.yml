@@ -1,0 +1,16 @@
+name: Release notes
+
+on:
+    push:
+        tags: ["v*.*.*"]
+
+permissions:
+    contents: write
+    pull-requests: read
+
+jobs:
+    notes:
+        if: ${{ github.event.created }}
+        uses: dz-market/github-actions/.github/workflows/release-notes.yml@v1
+        with:
+            tag: ${{ github.ref_name }}
