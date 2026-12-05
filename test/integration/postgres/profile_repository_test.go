@@ -1,6 +1,6 @@
 //go:build integration
 
-package integration
+package postgres_test
 
 import (
 	"os"
@@ -8,19 +8,21 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/jackc/pgx/v5/stdlib"
-	"github.com/pressly/goose/v3"
 	"github.com/stretchr/testify/require"
-	"github.com/testcontainers/testcontainers-go"
-	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
+
+	testpostgres "github.com/dz-market/platform/testkit/integration/postgres"
 
 	"github.com/dz-market/svc-user/internal/domain/profile"
 	"github.com/dz-market/svc-user/internal/infrastructure/persistence/postgres"
 )
 
 func TestProfileRepository(t *testing.T) {
-	repo := postgres.NewProfileRepository(startPostgres(t))
+	pool := testpostgres.Start(
+		t, testpostgres.Options{
+			MigrationsDir: os.DirFS("../../../migrations"),
+		},
+	)
+	repo := postgres.NewProfileRepository(pool)
 	createdAt := time.Now().UTC().Truncate(time.Microsecond)
 
 	t.Run(
@@ -66,42 +68,4 @@ func TestProfileRepository(t *testing.T) {
 			require.Equal(t, want.CreatedAt, got.CreatedAt.UTC())
 		},
 	)
-}
-
-func startPostgres(t *testing.T) *pgxpool.Pool {
-	t.Helper()
-
-	ctx := t.Context()
-	ctr, err := tcpostgres.Run(
-		ctx, "postgres:18-alpine",
-		tcpostgres.WithDatabase("svc_user"),
-		tcpostgres.WithUsername("test"),
-		tcpostgres.WithPassword("test"),
-		tcpostgres.BasicWaitStrategies(),
-	)
-	testcontainers.CleanupContainer(t, ctr)
-	require.NoError(t, err)
-
-	dsn, err := ctr.ConnectionString(ctx, "sslmode=disable")
-	require.NoError(t, err)
-
-	pool, err := pgxpool.New(ctx, dsn)
-	require.NoError(t, err)
-	t.Cleanup(pool.Close)
-
-	db := stdlib.OpenDBFromPool(pool)
-
-	t.Cleanup(
-		func() {
-			require.NoError(t, db.Close())
-		},
-	)
-
-	migrations, err := goose.NewProvider(goose.DialectPostgres, db, os.DirFS("../../migrations"))
-	require.NoError(t, err)
-
-	_, err = migrations.Up(ctx)
-	require.NoError(t, err)
-
-	return pool
 }

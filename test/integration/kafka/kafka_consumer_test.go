@@ -1,6 +1,6 @@
 //go:build integration
 
-package integration
+package kafka_test
 
 import (
 	"context"
@@ -10,23 +10,19 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/modules/redpanda"
+	"github.com/twmb/franz-go/pkg/kerr"
 	"github.com/twmb/franz-go/pkg/kgo"
+	"github.com/twmb/franz-go/pkg/kmsg"
+
+	testredpanda "github.com/dz-market/platform/testkit/integration/redpanda"
 
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/consumer"
 	"github.com/dz-market/svc-user/internal/infrastructure/messaging/kafka"
 )
 
 func TestKafkaConsumer(t *testing.T) {
-	broker := startRedpanda(t)
-
-	producer, err := kgo.NewClient(
-		kgo.SeedBrokers(broker),
-		kgo.AllowAutoTopicCreation(),
-	)
-	require.NoError(t, err)
-	t.Cleanup(producer.Close)
+	broker := testredpanda.Start(t, testredpanda.Options{})
+	producer := newTestProducer(t, broker)
 
 	errHandler := errors.New("handler failed")
 
@@ -45,6 +41,8 @@ func TestKafkaConsumer(t *testing.T) {
 				defer cancel()
 
 				topic := "consumer" + tt.name
+				createTopic(ctx, t, producer, topic)
+
 				record := &kgo.Record{
 					Topic: topic,
 					Value: []byte("event"),
@@ -56,8 +54,8 @@ func TestKafkaConsumer(t *testing.T) {
 					stop: cancel,
 				}
 
-				err := runKafkaConsumer(ctx, broker, topic, topic, handler)
-				require.ErrorIs(t, err, tt.wantErr)
+				worker := newTestConsumer(t, broker, topic, topic, handler)
+				require.ErrorIs(t, worker.Run(ctx), tt.wantErr)
 				require.Equal(t, "event", handler.received)
 			},
 		)
@@ -82,24 +80,37 @@ func (h *testHandler) Handle(_ context.Context, msg consumer.Message) error {
 	return h.err
 }
 
-func startRedpanda(t *testing.T) string {
+func newTestProducer(t *testing.T, broker string) *kgo.Client {
 	t.Helper()
 
-	ctx := t.Context()
-	ctr, err := redpanda.Run(
-		ctx, "redpandadata/redpanda:v26.2.3",
-		redpanda.WithAutoCreateTopics(),
-	)
-	testcontainers.CleanupContainer(t, ctr)
+	client, err := kgo.NewClient(kgo.SeedBrokers(broker))
 	require.NoError(t, err)
+	t.Cleanup(client.Close)
 
-	broker, err := ctr.KafkaSeedBroker(ctx)
-	require.NoError(t, err)
-
-	return broker
+	return client
 }
 
-func runKafkaConsumer(ctx context.Context, broker, topic, group string, handler consumer.Handler) error {
+func createTopic(ctx context.Context, t *testing.T, client *kgo.Client, topic string) {
+	t.Helper()
+
+	request := kmsg.NewPtrCreateTopicsRequest()
+	request.Topics = []kmsg.CreateTopicsRequestTopic{
+		{
+			Topic:             topic,
+			NumPartitions:     1,
+			ReplicationFactor: 1,
+		},
+	}
+
+	response, err := request.RequestWith(ctx, client)
+	require.NoError(t, err)
+	require.Len(t, response.Topics, 1)
+	require.NoError(t, kerr.ErrorForCode(response.Topics[0].ErrorCode))
+}
+
+func newTestConsumer(t *testing.T, broker, topic, group string, handler consumer.Handler) *consumer.Consumer {
+	t.Helper()
+
 	log := slog.New(slog.DiscardHandler)
 
 	client, err := kafka.NewConsumerClient(
@@ -111,12 +122,10 @@ func runKafkaConsumer(ctx context.Context, broker, topic, group string, handler 
 			Log:      log,
 		},
 	)
-	if err != nil {
-		return err
-	}
-	defer client.Close()
+	require.NoError(t, err)
+	t.Cleanup(client.Close)
 
-	c := consumer.New(
+	return consumer.New(
 		consumer.Options{
 			Client:        client,
 			Handlers:      map[string]consumer.Handler{topic: handler},
@@ -127,6 +136,4 @@ func runKafkaConsumer(ctx context.Context, broker, topic, group string, handler 
 			Log:           log,
 		},
 	)
-
-	return c.Run(ctx)
 }

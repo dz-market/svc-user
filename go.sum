@@ -61,6 +61,10 @@ github.com/dz-market/platform/logctx v0.1.0 h1:9Kk8Av+DR0/7Vxz9sU7qjdRdJ4Vr4rg3Q
 github.com/dz-market/platform/logctx v0.1.0/go.mod h1:EwduFz7/77zqRtaIVPpmyT36qtodXxuXkanVl8/0EWQ=
 github.com/dz-market/platform/logger v0.7.0 h1:kHZKngZTawQSl74tq8rn8OA4UiIArBMIIExPEpwfS/Q=
 github.com/dz-market/platform/logger v0.7.0/go.mod h1:UOyHb8D8Um9rvyTsofPA0uSTPvrWVJlA81gjiVsxFIk=
+github.com/dz-market/platform/testkit/integration/postgres v0.1.0 h1:gSVavVAUAVanu0xeN7RHOnKjTlQ13gzPbJ7S17WOBAc=
+github.com/dz-market/platform/testkit/integration/postgres v0.1.0/go.mod h1:PBjytRiwT9iNLR3kFPzdPvOwIxxYTsXiSX4Dl5oGWQE=
+github.com/dz-market/platform/testkit/integration/redpanda v0.1.0 h1:6yPym/iX8/EDcyPYC17orI/vKEFD8X77+WDEDS4uDTA=
+github.com/dz-market/platform/testkit/integration/redpanda v0.1.0/go.mod h1:ahrNre2Da6sYE9ScjJy1zbJ17sSO6Pa7i9lpIr3vS+4=
 github.com/dz-market/protobuf v0.6.2 h1:VQnUXABm6L8nB8z5JJV5oThQ0NsPVS7fYwgZxsZh6jk=
 github.com/dz-market/protobuf v0.6.2/go.mod h1:QAzTaBQ0si72Hj0VU8NetTMdBhBQywJKE911XfGe2nw=
 github.com/ebitengine/purego v0.10.1 h1:dewVBCBT2GaMu1SrNTYxQhgQBethzfhiwvZiLGP/qyY=

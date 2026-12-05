@@ -1,10 +1,11 @@
 //go:build integration
 
-package integration
+package kafka_test
 
 import (
 	"context"
 	"log/slog"
+	"os"
 	"testing"
 	"time"
 	"uuid"
@@ -15,6 +16,8 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	testpostgres "github.com/dz-market/platform/testkit/integration/postgres"
+	testredpanda "github.com/dz-market/platform/testkit/integration/redpanda"
 	autheventsv1 "github.com/dz-market/protobuf/gen/go/auth/events/v1"
 
 	"github.com/dz-market/svc-user/internal/application/profile"
@@ -25,19 +28,18 @@ import (
 func TestUserRegistered(t *testing.T) {
 	const topic = "auth.user-registered.v1"
 
-	pool := startPostgres(t)
-	broker := startRedpanda(t)
+	pool := testpostgres.Start(
+		t, testpostgres.Options{
+			MigrationsDir: os.DirFS("../../../migrations"),
+		},
+	)
+	broker := testredpanda.Start(t, testredpanda.Options{})
 
 	repo := postgres.NewProfileRepository(pool)
 	svc := profile.NewService(profile.Options{Repo: repo})
 	h := handler.NewUserRegistered(svc, slog.New(slog.DiscardHandler))
 
-	producer, err := kgo.NewClient(
-		kgo.SeedBrokers(broker),
-		kgo.AllowAutoTopicCreation(),
-	)
-	require.NoError(t, err)
-	t.Cleanup(producer.Close)
+	producer := newTestProducer(t, broker)
 
 	userID := uuid.New()
 	registeredAt := time.Now().UTC().Truncate(time.Second)
@@ -54,6 +56,8 @@ func TestUserRegistered(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 
+	createTopic(ctx, t, producer, topic)
+
 	record := &kgo.Record{
 		Topic: topic,
 		Key:   []byte(userID.String()),
@@ -61,11 +65,13 @@ func TestUserRegistered(t *testing.T) {
 	}
 	require.NoError(t, producer.ProduceSync(ctx, record).FirstErr())
 
+	consumer := newTestConsumer(t, broker, topic, "user-registered", h)
+
 	var worker errgroup.Group
 
 	worker.Go(
 		func() error {
-			return runKafkaConsumer(ctx, broker, topic, "user-registered", h)
+			return consumer.Run(ctx)
 		},
 	)
 	t.Cleanup(

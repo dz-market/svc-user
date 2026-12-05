@@ -10,12 +10,12 @@ tasks:
     lint:
         desc: Run golangci-lint
         cmds:
-            - golangci-lint run
+            - golangci-lint run --build-tags=integration
 
     lint:fix:
         desc: Run golangci-lint with autofix
         cmds:
-            - golangci-lint run --fix
+            - golangci-lint run --fix --build-tags=integration
 
     fmt:
         desc: Apply formatters
@@ -28,6 +28,12 @@ tasks:
             - go fix ./...
 
     test:
+        desc: Run tests
+        cmds:
+            -   task: test:unit
+            -   task: test:integration
+
+    test:unit:
         desc: Run unit tests
         cmds:
             - go test -race ./...
@@ -36,6 +42,12 @@ tasks:
         desc: Run integration tests
         cmds:
             - go test -tags=integration -race -count=1 -timeout=5m ./test/integration/...
+
+    verify:
+        desc: Run lint and tests
+        cmds:
+            -   task: lint
+            -   task: test
 
     mocks:
         desc: Generate mocks
