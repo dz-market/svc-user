@@ -53,8 +53,8 @@ github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/dz-market/platform/config v0.7.0 h1:xheoxFLLTya3p0w2CoZNck8mjvwujTuI5NIUWPw+U/w=
 github.com/dz-market/platform/config v0.7.0/go.mod h1:o08aBxPOyjTRr1HmuSWV/nboRKHdZDSqnMhZrLwtZYs=
-github.com/dz-market/platform/database/postgres v0.7.0 h1:o9pbblK31ViOlnWgqLnoMFMbjBW8cK06ywR8nuI29AU=
-github.com/dz-market/platform/database/postgres v0.7.0/go.mod h1:wwFuH389abS2XeJcachjyLJzv5pK61/WzO49By89KRU=
+github.com/dz-market/platform/database/postgres v0.8.0 h1:LAvWGLx+vH82uxBifMEWnJM/3Yxdwe3vwkcUZn0Y/sk=
+github.com/dz-market/platform/database/postgres v0.8.0/go.mod h1:wwFuH389abS2XeJcachjyLJzv5pK61/WzO49By89KRU=
 github.com/dz-market/platform/grpc v0.8.0 h1:0D81McQYOFsc36wwBRLp13nsV6o9o76ECUvebxCz1+0=
 github.com/dz-market/platform/grpc v0.8.0/go.mod h1:yjUr73V/cFgh5wrnYpz4PhoKqppG4milooN2AUudq/E=
 github.com/dz-market/platform/logctx v0.1.0 h1:9Kk8Av+DR0/7Vxz9sU7qjdRdJ4Vr4rg3QWqVIArZHHw=
