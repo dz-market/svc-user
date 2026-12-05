@@ -7,6 +7,7 @@ import (
 	"uuid"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	ppostgres "github.com/dz-market/platform/database/postgres"
 
@@ -14,12 +15,12 @@ import (
 )
 
 type ProfileRepository struct {
-	q ppostgres.Querier
+	pool *pgxpool.Pool
 }
 
-func NewProfileRepository(q ppostgres.Querier) *ProfileRepository {
+func NewProfileRepository(pool *pgxpool.Pool) *ProfileRepository {
 	return &ProfileRepository{
-		q: q,
+		pool: pool,
 	}
 }
 
@@ -29,7 +30,7 @@ func (r *ProfileRepository) Create(ctx context.Context, p profile.Profile) error
 		VALUES ($1, $2)
 	`
 
-	if _, err := r.q.Exec(ctx, query, p.UserID, p.CreatedAt); err != nil {
+	if _, err := r.pool.Exec(ctx, query, p.UserID, p.CreatedAt); err != nil {
 		if ppostgres.IsUniqueViolation(err, "") {
 			return nil
 		}
@@ -49,7 +50,7 @@ func (r *ProfileRepository) ByUserID(ctx context.Context, userID uuid.UUID) (pro
 
 	var p profile.Profile
 
-	err := r.q.
+	err := r.pool.
 		QueryRow(ctx, query, userID).
 		Scan(&p.UserID, &p.CreatedAt)
 	if err != nil {

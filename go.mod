@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	buf.build/go/protovalidate v1.4.1
 	github.com/dz-market/platform/config v0.7.0
-	github.com/dz-market/platform/database/postgres v0.7.0
+	github.com/dz-market/platform/database/postgres v0.8.0
 	github.com/dz-market/platform/grpc v0.8.0
 	github.com/dz-market/platform/logctx v0.1.0
 	github.com/dz-market/platform/logger v0.7.0
