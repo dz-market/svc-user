@@ -16,7 +16,7 @@ concurrency:
 jobs:
     runtime:
         name: Runtime
-        uses: dz-market/github-actions/.github/workflows/docker-publish.yml@v1
+        uses: dz-market/github-actions/.github/workflows/docker-publish.yml@v0
         with:
             target: runtime
             build-args: |
@@ -24,7 +24,7 @@ jobs:
 
     migrate:
         name: Migrate
-        uses: dz-market/github-actions/.github/workflows/docker-publish.yml@v1
+        uses: dz-market/github-actions/.github/workflows/docker-publish.yml@v0
         with:
             target: migrate
             suffix: -migrate

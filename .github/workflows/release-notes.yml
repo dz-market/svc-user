@@ -11,6 +11,6 @@ permissions:
 jobs:
     notes:
         if: ${{ github.event.created }}
-        uses: dz-market/github-actions/.github/workflows/release-notes.yml@v1
+        uses: dz-market/github-actions/.github/workflows/release-notes.yml@v0
         with:
             tag: ${{ github.ref_name }}
