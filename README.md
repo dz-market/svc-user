@@ -20,7 +20,7 @@ Clone [infra](https://github.com/dz-market/infra) alongside this repository and 
 Run from the root of this repository.
 
 ```bash
-task --dir ../infra up -- auth user
+task --dir ../infra up -- user
 ```
 
 ## Development

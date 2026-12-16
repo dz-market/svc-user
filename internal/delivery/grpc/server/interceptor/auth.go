@@ -8,6 +8,7 @@ import (
 	"github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/auth"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
 	"github.com/dz-market/platform/logctx"
@@ -15,23 +16,21 @@ import (
 	"github.com/dz-market/svc-user/internal/delivery/grpc/identity"
 )
 
-var errInvalidAccessToken = status.Error(codes.Unauthenticated, "invalid access token")
+var errUnauthenticated = status.Error(codes.Unauthenticated, "unauthenticated")
 
-type TokenVerifier interface {
-	Verify(token string) (uuid.UUID, error)
-}
-
-func Auth(verifier TokenVerifier) grpc.UnaryServerInterceptor {
+func Auth() grpc.UnaryServerInterceptor {
 	return auth.UnaryServerInterceptor(
 		func(ctx context.Context) (context.Context, error) {
-			token, err := auth.AuthFromMD(ctx, "bearer")
-			if err != nil {
-				return nil, errInvalidAccessToken
+			md, _ := metadata.FromIncomingContext(ctx)
+
+			values := md.Get("x-user-id")
+			if len(values) != 1 {
+				return nil, errUnauthenticated
 			}
 
-			userID, err := verifier.Verify(token)
-			if err != nil {
-				return nil, errInvalidAccessToken
+			userID, err := uuid.Parse(values[0])
+			if err != nil || userID == uuid.Nil() {
+				return nil, errUnauthenticated
 			}
 
 			ctx = identity.WithUserID(ctx, userID)

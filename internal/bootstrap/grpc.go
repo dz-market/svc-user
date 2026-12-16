@@ -13,11 +13,10 @@ import (
 	"github.com/dz-market/svc-user/internal/config"
 	"github.com/dz-market/svc-user/internal/delivery/grpc/handler"
 	"github.com/dz-market/svc-user/internal/delivery/grpc/server"
-	"github.com/dz-market/svc-user/internal/delivery/grpc/server/interceptor"
 )
 
 func buildGRPC(
-	cfg config.Config, profileService handler.ProfileService, verifier interceptor.TokenVerifier,
+	cfg config.Config, profileService handler.ProfileService,
 	pingPostgres func(context.Context) error, log *slog.Logger,
 ) (*server.Server, *phealth.Checker, error) {
 	validator, err := protovalidate.New()
@@ -34,7 +33,6 @@ func buildGRPC(
 			MaxConnectionAgeGrace: cfg.GRPC.Keepalive.MaxConnectionAgeGrace,
 			ShutdownTimeout:       cfg.GRPC.ShutdownTimeout,
 			Validator:             validator,
-			Verifier:              verifier,
 		},
 		log,
 	)

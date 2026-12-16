@@ -10,12 +10,11 @@ import (
 type Config struct {
 	ServiceName string `validate:"required" yaml:"service_name"`
 
-	GRPC        GRPC        `yaml:"grpc"`
-	AuthService AuthService `yaml:"auth_service"`
-	Postgres    Postgres    `yaml:"postgres"`
-	Kafka       Kafka       `yaml:"kafka"`
-	Health      Health      `yaml:"health"`
-	Log         Log         `yaml:"log"`
+	GRPC     GRPC     `yaml:"grpc"`
+	Postgres Postgres `yaml:"postgres"`
+	Kafka    Kafka    `yaml:"kafka"`
+	Health   Health   `yaml:"health"`
+	Log      Log      `yaml:"log"`
 }
 
 type GRPC struct {
@@ -30,10 +29,6 @@ type GRPC struct {
 type Keepalive struct {
 	MaxConnectionAge      time.Duration `validate:"required" yaml:"max_connection_age"`
 	MaxConnectionAgeGrace time.Duration `validate:"required" yaml:"max_connection_age_grace"`
-}
-
-type AuthService struct {
-	Addr string `validate:"required" yaml:"addr"`
 }
 
 type Postgres struct {

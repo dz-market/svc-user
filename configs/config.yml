@@ -9,9 +9,6 @@ grpc:
         max_connection_age: 30m
         max_connection_age_grace: 10m
 
-auth_service:
-    addr: "${env:AUTH_SERVICE_ADDR}"
-
 postgres:
     dsn: "${env:POSTGRES_DSN}"
     max_conns: 10
