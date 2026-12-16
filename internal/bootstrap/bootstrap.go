@@ -19,10 +19,8 @@ import (
 	"github.com/dz-market/svc-user/internal/config"
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/consumer"
 	kafkahandler "github.com/dz-market/svc-user/internal/delivery/event/kafka/handler"
-	"github.com/dz-market/svc-user/internal/infrastructure/client/auth"
 	"github.com/dz-market/svc-user/internal/infrastructure/messaging/kafka"
 	"github.com/dz-market/svc-user/internal/infrastructure/persistence/postgres"
-	"github.com/dz-market/svc-user/internal/infrastructure/security/jwt"
 )
 
 const userRegisteredTopic = "auth.user-registered.v1"
@@ -77,35 +75,6 @@ func Run(ctx context.Context, version string) error {
 	}
 	defer postgresPool.Close()
 
-	authClient, err := auth.New(
-		auth.Options{
-			Addr: cfg.AuthService.Addr,
-		},
-	)
-	if err != nil {
-		return fmt.Errorf("auth client: %w", err)
-	}
-
-	defer func() {
-		if err := authClient.Close(); err != nil {
-			log.ErrorContext(
-				ctx, "close auth client",
-				slog.Any("err", err),
-			)
-
-			return
-		}
-
-		log.InfoContext(ctx, "auth client closed")
-	}()
-
-	publicKey, err := authClient.GetPublicKey(ctx)
-	if err != nil {
-		return fmt.Errorf("get auth public key: %w", err)
-	}
-
-	verifier := jwt.NewVerifier(publicKey)
-
 	profileRepo := postgres.NewProfileRepository(postgresPool)
 
 	profileService := profile.NewService(
@@ -144,7 +113,7 @@ func Run(ctx context.Context, version string) error {
 		},
 	)
 
-	grpcSrv, checker, err := buildGRPC(cfg, profileService, verifier, postgresPool.Ping, log)
+	grpcSrv, checker, err := buildGRPC(cfg, profileService, postgresPool.Ping, log)
 	if err != nil {
 		return err
 	}

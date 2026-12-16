@@ -29,7 +29,6 @@ type Options struct {
 	MaxConnectionAgeGrace time.Duration
 	ShutdownTimeout       time.Duration
 	Validator             protovalidate.Validator
-	Verifier              interceptor.TokenVerifier
 }
 
 type Server struct {
@@ -44,7 +43,7 @@ func New(opts Options, log *slog.Logger) *Server {
 	}
 
 	auth := selector.UnaryServerInterceptor(
-		interceptor.Auth(opts.Verifier),
+		interceptor.Auth(),
 		selector.MatchFunc(
 			func(_ context.Context, c interceptors.CallMeta) bool {
 				return slices.Contains(protectedMethods, c.FullMethod())
