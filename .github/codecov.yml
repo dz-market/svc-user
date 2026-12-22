@@ -1,4 +1,12 @@
 coverage:
     status:
-        project: off
-        patch: off
+        project:
+            default:
+                informational: true
+        patch:
+            default:
+                informational: true
+
+comment:
+    layout: "diff, files"
+    behavior: default
