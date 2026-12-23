@@ -30,6 +30,8 @@ kafka:
 health:
     period: 5s
     timeout: 2s
+    failure_threshold: 2
+    recovery_threshold: 2
 
 log:
     level: info

@@ -55,8 +55,10 @@ type Consumer struct {
 }
 
 type Health struct {
-	Period  time.Duration `validate:"gt=0" yaml:"period"`
-	Timeout time.Duration `validate:"gt=0" yaml:"timeout"`
+	Period            time.Duration `validate:"gt=0"  yaml:"period"`
+	Timeout           time.Duration `validate:"gt=0"  yaml:"timeout"`
+	FailureThreshold  int           `validate:"gte=0" yaml:"failure_threshold"`
+	RecoveryThreshold int           `validate:"gte=0" yaml:"recovery_threshold"`
 }
 
 type Log struct {
