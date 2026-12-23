@@ -113,13 +113,21 @@ func Run(ctx context.Context, version string) error {
 		},
 	)
 
-	grpcSrv, checker, err := buildGRPC(cfg, profileService, postgresPool.Ping, log)
+	checker, healthServer, err := buildHealth(cfg.Health, postgresPool.Ping, log)
 	if err != nil {
 		return err
 	}
 
+	grpcSrv, err := buildGRPC(cfg, profileService, checker.Ready, log)
+	if err != nil {
+		return err
+	}
+
+	healthServer.Register(grpcSrv.Registrar())
+
 	application := app{
 		grpcServer:    grpcSrv,
+		healthServer:  healthServer,
 		checker:       checker,
 		kafkaConsumer: kafkaConsumer,
 		healthTimeout: cfg.Health.Timeout,

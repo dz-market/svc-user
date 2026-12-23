@@ -7,7 +7,8 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	phealth "github.com/dz-market/platform/grpc/health"
+	grpchealth "github.com/dz-market/platform/grpc/health"
+	"github.com/dz-market/platform/resilience/health"
 
 	"github.com/dz-market/svc-user/internal/delivery/event/kafka/consumer"
 	"github.com/dz-market/svc-user/internal/delivery/grpc/server"
@@ -15,7 +16,8 @@ import (
 
 type app struct {
 	grpcServer    *server.Server
-	checker       *phealth.Checker
+	healthServer  *grpchealth.Server
+	checker       *health.Checker
 	kafkaConsumer *consumer.Consumer
 	healthTimeout time.Duration
 	log           *slog.Logger
@@ -34,11 +36,13 @@ func (a *app) run(ctx context.Context) error {
 		func() error {
 			return a.grpcServer.Run(
 				ctx, func() {
-					shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), a.healthTimeout)
+					a.healthServer.Shutdown()
+
+					ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), a.healthTimeout)
 					defer cancel()
 
-					if err := a.checker.Shutdown(shutdownCtx); err != nil {
-						a.log.WarnContext(shutdownCtx, "grpc health shutdown failed", slog.Any("err", err))
+					if err := a.checker.Shutdown(ctx); err != nil {
+						a.log.WarnContext(ctx, "health checker shutdown failed", slog.Any("err", err))
 					}
 				},
 			)

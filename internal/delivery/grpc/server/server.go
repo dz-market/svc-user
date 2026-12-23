@@ -28,6 +28,7 @@ type Options struct {
 	MaxConnectionAge      time.Duration
 	MaxConnectionAgeGrace time.Duration
 	ShutdownTimeout       time.Duration
+	Ready                 func() bool
 	Validator             protovalidate.Validator
 }
 
@@ -56,6 +57,7 @@ func New(opts Options, log *slog.Logger) *Server {
 			pinterceptor.RequestID(),
 			pinterceptor.Logging(log),
 			pinterceptor.Recovery(log),
+			pinterceptor.Readiness(opts.Ready),
 			auth,
 			validation.UnaryServerInterceptor(opts.Validator),
 		),
