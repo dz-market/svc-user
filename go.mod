@@ -12,7 +12,7 @@ require (
 	github.com/dz-market/platform/resilience/health v0.1.0
 	github.com/dz-market/platform/testkit/integration/postgres v0.1.0
 	github.com/dz-market/platform/testkit/integration/redpanda v0.1.0
-	github.com/dz-market/protobuf v0.7.0
+	github.com/dz-market/protobuf v0.10.0
 	github.com/grpc-ecosystem/go-grpc-middleware/v2 v2.3.4
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/stretchr/testify v1.12.1
